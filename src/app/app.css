@@ -1,0 +1,39 @@
+:host {
+	display: block;
+	min-height: 100vh;
+}
+
+.app-shell {
+	position: relative;
+	min-height: 100vh;
+	overflow-x: hidden;
+}
+
+.app-shell__backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 80% 50% at 20% -10%, rgb(34 211 238 / 0.14), transparent 50%),
+		radial-gradient(ellipse 60% 40% at 90% 10%, rgb(139 92 246 / 0.12), transparent 45%),
+		radial-gradient(ellipse 50% 30% at 50% 100%, rgb(236 72 153 / 0.08), transparent 50%),
+		var(--color-bg-base);
+}
+
+.app-shell__backdrop::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-image:
+		linear-gradient(rgb(148 163 184 / 0.03) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(148 163 184 / 0.03) 1px, transparent 1px);
+	background-size: 48px 48px;
+	mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 20%, transparent 75%);
+}
+
+.app-shell__main {
+	position: relative;
+	z-index: 1;
+	min-height: 100vh;
+}

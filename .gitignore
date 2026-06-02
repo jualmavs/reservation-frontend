@@ -1,4 +1,4 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files
 
 # Compiled output
 /dist
@@ -10,6 +10,8 @@
 /node_modules
 npm-debug.log
 yarn-error.log
+pnpm-debug.log
+.pnpm-store/
 
 # IDEs and editors
 .idea/
@@ -20,7 +22,7 @@ yarn-error.log
 .settings/
 *.sublime-workspace
 
-# Visual Studio Code
+# Visual Studio Code / Cursor
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -28,8 +30,9 @@ yarn-error.log
 !.vscode/extensions.json
 !.vscode/mcp.json
 .history/*
+.cursor/
 
-# Miscellaneous
+# Angular
 /.angular/cache
 .sass-cache/
 /connect.lock
@@ -39,6 +42,30 @@ testem.log
 /typings
 __screenshots__/
 
+# Secrets and environment (never commit)
+.env
+.env.*
+!.env.example
+*.local
+src/environments/environment.local.ts
+src/environments/environment.*.local.ts
+src/environments/environment.production.local.ts
+secrets/
+*.pem
+*.key
+credentials.json
+service-account*.json
+.npmrc.local
+
+# Logs
+*.log
+logs/
+
 # System files
 .DS_Store
 Thumbs.db
+
+# Build artifacts and reports
+*.tsbuildinfo
+.nyc_output/
+/report/

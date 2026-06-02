@@ -1,0 +1,79 @@
+<section class="reservation-form" aria-labelledby="reservation-form-heading">
+	<header class="reservation-form__header">
+		<div class="reservation-form__title-block">
+			<p class="reservation-form__eyebrow">Nueva cita</p>
+			<h1 id="reservation-form-heading">Crear reserva</h1>
+			<p class="reservation-form__subtitle">Completa los datos para agendar un nuevo servicio</p>
+		</div>
+		<a routerLink="/" class="reservation-form__back">← Volver al listado</a>
+	</header>
+
+	<form class="reservation-form__body" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+		<div class="reservation-form__field">
+			<label for="nombreCliente">Nombre del cliente</label>
+			<input
+				id="nombreCliente"
+				type="text"
+				formControlName="nombreCliente"
+				autocomplete="name"
+				[attr.aria-invalid]="isInvalid('nombreCliente')"
+			/>
+			@if (isInvalid('nombreCliente')) {
+				<p class="reservation-form__error" role="alert">El nombre del cliente es obligatorio.</p>
+			}
+		</div>
+
+		<div class="reservation-form__field">
+			<label for="fecha">Fecha</label>
+			<input
+				id="fecha"
+				type="date"
+				formControlName="fecha"
+				[attr.aria-invalid]="isInvalid('fecha')"
+			/>
+			@if (isInvalid('fecha')) {
+				<p class="reservation-form__error" role="alert">La fecha es obligatoria.</p>
+			}
+		</div>
+
+		<div class="reservation-form__field">
+			<label for="hora">Hora</label>
+			<input
+				id="hora"
+				type="time"
+				formControlName="hora"
+				[attr.aria-invalid]="isInvalid('hora')"
+			/>
+			@if (isInvalid('hora')) {
+				<p class="reservation-form__error" role="alert">La hora es obligatoria.</p>
+			}
+		</div>
+
+		<div class="reservation-form__field">
+			<label for="servicio">Servicio</label>
+			<select
+				id="servicio"
+				formControlName="servicio"
+				[attr.aria-invalid]="isInvalid('servicio')"
+			>
+				<option value="" disabled>Selecciona un servicio</option>
+				@for (service of services; track service) {
+					<option [value]="service">{{ service }}</option>
+				}
+			</select>
+			@if (isInvalid('servicio')) {
+				<p class="reservation-form__error" role="alert">Debes seleccionar un servicio.</p>
+			}
+		</div>
+
+		<div class="reservation-form__actions">
+			<button type="submit" class="reservation-form__submit" [disabled]="submitting()">
+				@if (submitting()) {
+					Guardando…
+				} @else {
+					Crear reserva
+				}
+			</button>
+		</div>
+	</form>
+</section>

@@ -1,59 +1,144 @@
-# ReservationFrontend
+# Reservation Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.13.
+Aplicación web en **Angular** para gestionar reservas: listado, creación y cancelación, con diseño en **dark mode** y notificaciones tipo toast.
 
-## Development server
+## Stack tecnológico
 
-To start a local development server, run:
+| Tecnología | Versión / uso |
+|------------|----------------|
+| Angular | 21.x |
+| TypeScript | 5.9.x |
+| RxJS | Flujos asíncronos y HTTP |
+| Angular Reactive Forms | Formulario de creación |
+| Angular Signals | Estado local en componentes |
+| pnpm | Gestor de paquetes |
+| Vitest | Pruebas unitarias |
 
-```bash
-ng serve
+## Arquitectura
+
+SPA **standalone** (sin NgModules) con enrutamiento lazy-friendly y separación por responsabilidades:
+
+```text
+Usuario
+   │
+   ▼
+┌──────────────────┐
+│  Components      │  UI, plantillas, estado local (signals)
+└────────┬─────────┘
+         ▼
+┌──────────────────┐
+│  Services        │  HTTP (ReservationService), toasts (ToastService)
+└────────┬─────────┘
+         ▼
+┌──────────────────┐
+│  Backend API     │  REST `/api/v1/reservations`
+└──────────────────┘
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Principios aplicados
 
-## Code scaffolding
+- **Componentes pequeños**: listado, formulario y toast con archivos `.ts`, `.html` y `.css` separados.
+- **OnPush** y **signals** para rendimiento y estado predecible.
+- **DTOs tipados** en `model/` alineados con el contrato del backend.
+- **Manejo de errores HTTP** centralizado (`utils/http-error.util.ts`) y feedback con toasts.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Estructura del proyecto
 
-```bash
-ng generate component component-name
+```text
+reservation-frontend/
+├── angular.json
+├── package.json
+├── src/
+│   ├── main.ts
+│   ├── styles.css              # Design tokens y tema dark global
+│   ├── environments/
+│   │   ├── environment.ts        # Producción
+│   │   ├── environment.development.ts
+│   │   └── environment.development.example.ts
+│   └── app/
+│       ├── app.ts / app.html / app.css   # Shell y layout
+│       ├── app.routes.ts
+│       ├── app.config.ts
+│       ├── constants/            # Catálogo de servicios
+│       ├── model/                # Interfaces y enums
+│       ├── service/              # ReservationService, ToastService
+│       ├── utils/
+│       ├── toast/                # Componente toast global
+│       ├── reservation-list/     # Tabla y cancelación
+│       └── reservation-form/     # Formulario reactivo
+└── public/
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Rutas
 
-```bash
-ng generate --help
+| Ruta | Componente | Descripción |
+|------|------------|-------------|
+| `/` | `ReservationList` | Tabla de reservas y cancelación |
+| `/reservas/nueva` | `ReservationForm` | Alta de reserva |
+
+## Requisitos previos
+
+- **Node.js 20+** (recomendado LTS)
+- **pnpm 9+** (definido en `packageManager`)
+- **Backend** en ejecución ([reservation-backend](../reservation-backend))
+
+## Configuración
+
+### URL de la API
+
+En desarrollo, `environment.development.ts` apunta por defecto a:
+
+```typescript
+apiUrl: 'http://localhost:8080'
 ```
 
-## Building
-
-To build the project run:
+Para valores locales no versionados, copia el ejemplo:
 
 ```bash
-ng build
+cp src/environments/environment.development.example.ts src/environments/environment.local.ts
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Ajusta `apiUrl` en `environment.local.ts` (archivo ignorado por Git) y configúralo en `angular.json` si lo necesitas en tu entorno.
 
-## Running unit tests
+> **Importante:** no subas URLs internas, tokens ni claves en archivos trackeados por Git.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Puesta en marcha
 
 ```bash
-ng test
+# Instalar dependencias
+pnpm install
+
+# Servidor de desarrollo (http://localhost:4200)
+pnpm start
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+### Build de producción
 
 ```bash
-ng e2e
+pnpm run build
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Los artefactos se generan en `dist/`.
 
-## Additional Resources
+## Pruebas
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+pnpm test
+```
+
+## Funcionalidades
+
+- Listado de reservas con estados `ACTIVE` / `CANCELLED`
+- Cancelación de reservas activas
+- Formulario reactivo con validación obligatoria
+- Selector de servicios predefinidos
+- Toasts de error (y éxito) ante respuestas del API
+- UI dark mode con glassmorphism y tipografía Outfit
+
+## Backend relacionado
+
+Los endpoints consumidos están documentados en **[reservation-backend](../reservation-backend)**.
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.

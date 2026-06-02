@@ -1,0 +1,95 @@
+<section class="reservation-list" aria-labelledby="reservations-heading">
+	<header class="reservation-list__header">
+		<div class="reservation-list__title-block">
+			<p class="reservation-list__eyebrow">Panel de gestión</p>
+			<h1 id="reservations-heading">Reservas</h1>
+			<p class="reservation-list__subtitle">Consulta, crea y administra las citas de tus clientes</p>
+		</div>
+		<div class="reservation-list__actions">
+			<a routerLink="/reservas/nueva" class="reservation-list__create">Nueva reserva</a>
+			<button
+				type="button"
+				class="reservation-list__refresh"
+				[disabled]="loading()"
+				(click)="loadReservations()"
+			>
+				Actualizar
+			</button>
+		</div>
+	</header>
+
+	@if (errorMessage(); as message) {
+		<p class="reservation-list__error" role="alert">{{ message }}</p>
+	}
+
+	@if (loading()) {
+		<p class="reservation-list__status" aria-live="polite">Cargando reservas…</p>
+	} @else if (reservations().length === 0) {
+		<div class="reservation-list__empty">
+			<p class="reservation-list__status">No hay reservas registradas.</p>
+			<a routerLink="/reservas/nueva" class="reservation-list__create reservation-list__create--inline">
+				Crear primera reserva
+			</a>
+		</div>
+	} @else {
+		<div class="reservation-list__table-wrapper">
+			<table class="reservation-list__table">
+				<caption class="visually-hidden">
+					List of customer reservations with status and actions
+				</caption>
+				<thead>
+					<tr>
+						<th scope="col">Cliente</th>
+						<th scope="col">Fecha</th>
+						<th scope="col">Hora</th>
+						<th scope="col">Servicio</th>
+						<th scope="col">Estado</th>
+						<th scope="col">Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					@for (reservation of reservations(); track reservation.id) {
+						<tr>
+							<td>{{ reservation.customerName }}</td>
+							<td>{{ reservation.date }}</td>
+							<td>{{ reservation.time }}</td>
+							<td>{{ reservation.service }}</td>
+							<td>
+								<span
+									class="reservation-list__status-badge"
+									[class.reservation-list__status-badge--cancelled]="
+										!isActive(reservation)
+									"
+								>
+									{{ reservation.status }}
+								</span>
+							</td>
+							<td>
+								@if (isActive(reservation)) {
+									<button
+										type="button"
+										class="reservation-list__cancel"
+										[disabled]="isCancelling(reservation.id)"
+										[attr.aria-busy]="isCancelling(reservation.id)"
+										[attr.aria-label]="
+											'Cancel reservation for ' + reservation.customerName
+										"
+										(click)="cancelReservation(reservation.id)"
+									>
+										@if (isCancelling(reservation.id)) {
+											Cancelling…
+										} @else {
+											Cancelar
+										}
+									</button>
+								} @else {
+									<span class="reservation-list__no-action" aria-hidden="true">—</span>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>
